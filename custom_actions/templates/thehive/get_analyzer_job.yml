@@ -1,0 +1,25 @@
+type: action
+definition:
+  name: get_analyzer_job
+  namespace: integrations.thehive
+  title: Get Analyzer Job
+  description: Get the status and the report of a Cortex analyzer job started from TheHive
+  display_group: TheHive
+  secrets:
+    - name: thehive4
+      keys:
+        - apikey
+        - url
+  expects:
+    job_id:
+      type: str
+      description: Job ID returned by the Run Analyzer action
+  steps:
+    - ref: get_analyzer_job
+      action: core.http_request
+      args:
+        url: ${{ SECRETS.thehive4.url }}/api/connector/cortex/job/${{ inputs.job_id }}
+        method: GET
+        headers:
+          Authorization: Bearer ${{ SECRETS.thehive4.apikey }}
+  returns: ${{ steps.get_analyzer_job.result }}
