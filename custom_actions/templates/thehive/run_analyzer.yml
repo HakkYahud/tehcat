@@ -1,0 +1,37 @@
+type: action
+definition:
+  name: run_analyzer
+  namespace: integrations.thehive
+  title: Run Analyzer
+  description: Run a Cortex analyzer on a TheHive observable. Returns the job without waiting for its result
+  display_group: TheHive
+  secrets:
+    - name: thehive4
+      keys:
+        - apikey
+        - url
+  expects:
+    observable_id:
+      type: str
+      description: Observable ID in TheHive, for example ~215171304
+    analyzer_id:
+      type: str
+      description: Analyzer name and version, for example DecodePowershell_1_0
+    cortex_id:
+      type: str
+      description: Name of the Cortex server configured in TheHive
+      default: local
+  steps:
+    - ref: run_analyzer
+      action: core.http_request
+      args:
+        url: ${{ SECRETS.thehive4.url }}/api/connector/cortex/job
+        method: POST
+        headers:
+          Content-Type: application/json
+          Authorization: Bearer ${{ SECRETS.thehive4.apikey }}
+        payload:
+          cortexId: ${{ inputs.cortex_id }}
+          artifactId: ${{ inputs.observable_id }}
+          analyzerId: ${{ inputs.analyzer_id }}
+  returns: ${{ steps.run_analyzer.result }}
