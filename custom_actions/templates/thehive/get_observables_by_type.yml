@@ -1,0 +1,40 @@
+type: action
+definition:
+  name: get_observables_by_type
+  namespace: integrations.thehive
+  title: Get Observables By Type
+  description: List the observables of a TheHive case that have a given data type, newest first
+  display_group: TheHive
+  secrets:
+    - name: thehive4
+      keys:
+        - apikey
+        - url
+  expects:
+    case_id:
+      type: str
+      description: Case ID in TheHive, for example ~215167208
+    data_type:
+      type: str
+      description: Observable data type to return, for example cmdline
+  steps:
+    - ref: get_observables_by_type
+      action: core.http_request
+      args:
+        url: ${{ SECRETS.thehive4.url }}/api/v1/query
+        method: POST
+        headers:
+          Content-Type: application/json
+          Authorization: Bearer ${{ SECRETS.thehive4.apikey }}
+        payload:
+          query:
+            - _name: getCase
+              idOrName: ${{ inputs.case_id }}
+            - _name: observables
+            - _name: filter
+              _field: dataType
+              _value: ${{ inputs.data_type }}
+            - _name: sort
+              _fields:
+                - startDate: desc
+  returns: ${{ steps.get_observables_by_type.result }}
