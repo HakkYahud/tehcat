@@ -1,0 +1,35 @@
+type: action
+definition:
+  name: close_case
+  namespace: integrations.thehive
+  title: Close Case
+  description: Close a case on TheHive with a closing status and a summary
+  display_group: TheHive
+  secrets:
+    - name: thehive4
+      keys:
+        - apikey
+        - url
+  expects:
+    case_id:
+      type: str
+      description: Case ID in TheHive, for example ~215167208
+    status:
+      type: str
+      description: Closing status that exists in TheHive, for example FalsePositive or TruePositive
+    summary:
+      type: str
+      description: Reason for closing the case, support markdown
+  steps:
+    - ref: close_case
+      action: core.http_request
+      args:
+        url: ${{ SECRETS.thehive4.url }}/api/v1/case/${{ inputs.case_id }}
+        method: PATCH
+        headers:
+          Content-Type: application/json
+          Authorization: Bearer ${{ SECRETS.thehive4.apikey }}
+        payload:
+          status: ${{ inputs.status }}
+          summary: ${{ inputs.summary }}
+  returns: ${{ steps.close_case.result }}
